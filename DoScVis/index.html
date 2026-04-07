@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">   
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DoScVis</title>
+    <link rel="stylesheet" type="text/css" href="styles.css">
+</head>
+
+
+<body>
+    <!-- Top tabs -->
+    <div class="top-tabs">
+        <button id="tab-concept" class="tab active">Concept Selection</button>
+        <button id="tab-pred" class="tab">Prediction Selection</button>
+    </div>
+
+    <div class="panel-grid">
+
+        <section id="concept-mode">
+            <!-- Concept Builder Panel -->
+            <section id="builder" class="card">
+                <div id="concept-builder-panel-title">Concept Builder Panel</div>
+
+                <div class="builder-grid">
+                    <div class="left-col">
+                        <div id="selector"></div>
+
+                        <div id="selector-extras">
+                            <div id="segemb-title" class="card-title">Layer embeddings of all segments</div>
+                            <div class="segemb-header">
+                                <label class="small-label">Layer:</label>
+                                <select id="segemb-layer-select" class="dropdown-select">
+                                    <option value="1">L1</option>
+                                    <option value="2">L2</option>
+                                    <option value="3">L3</option>
+                                    <option value="4">L4</option>
+                                </select>
+                            </div>
+                            <div id="iou-slider-row" class="segemb-header">
+                                <label class="small-label">Location IoU:</label>
+                                <div id="loc-iou-slider"></div>
+                            </div>
+                            <div id="pca-scatter" class="pca-scatter"></div>
+                        </div>
+                    </div>
+
+                    <div id="features" class="card">
+                        <div class="features-bar">
+                            <span class="label">Features</span>
+
+                            <span class="seg-label">Segment:</span>
+                            <select id="seg-mode" class="dropdown-select">
+                                <option value="all" selected>all</option>
+                                <option value="q">q</option>
+                                <option value="t">t</option>
+                                <option value="u">u</option>
+                                <option value="v">v</option>
+                            </select>
+                    
+                            <div id="cv-var-toggle" class="var-toggle">
+                                <input id="cv-q"  type="radio" name="cv-var" value="q"  checked>
+                                <label class="toggle-btn" for="cv-q">q</label>
+
+                                <input id="cv-t"  type="radio" name="cv-var" value="t">
+                                <label class="toggle-btn" for="cv-t">t</label>
+
+                                <input type="checkbox" id="cv-uv" value="uv" checked />
+                                <label class="toggle-btn" for="cv-uv">u/v</label>
+                            </div>
+                        </div>
+
+                        <div id="dendro-wrapper">
+                            <div id="dendro" class="dendro-box"></div>
+                        </div>
+
+                        <div id="cluster-pills" class="cluster-pills"></div>
+
+                        <div class="concept-actions">
+                            <button id="add-to-concept" class="btn add-btn">Add to concept</button>
+                        </div>
+
+                        <div id="segments" class="segments-grid"></div>
+                    </div>
+                </div>
+            </section>
+
+            
+            <!-- Concept Viewer -->
+            <aside id="concept-viewer" class="card concept-viewer">
+                    <div id="concept-viewer-title">Concept Viewer</div>
+
+                <div class="concept-toolbar">
+                    <button id="auto-concepts" class="btn">Auto</button>
+                    <button id="reset-concept" class="btn">Reset</button>
+                </div>
+
+                <div class="concept-row">
+                    <label><input type="radio" name="concept" value="A" checked> Concept A</label>
+                    <div class="concept-meta">Number of segment chosen: <span id="count-A">0</span></div>
+                    <div id="concept-means-hint" class="small-hint">mean q, t, u/v</div>
+                    <div class="concept-vis">
+                        <div id="mean-A" class="concept-mean"></div>
+                        <div id="hist-A" class="concept-hist"></div>
+                    </div>
+                </div>
+
+                <div class="concept-row">
+                    <label><input type="radio" name="concept" value="B"> Concept B</label>
+                    <div class="concept-meta">Number of segment chosen: <span id="count-B">0</span></div>
+                    <div id="concept-means-hint" class="small-hint">mean q, t, u/v</div>
+                    <div class="concept-vis">
+                        <div id="mean-B" class="concept-mean"></div>
+                        <div id="hist-B" class="concept-hist"></div>
+                    </div>
+                </div>
+
+                <div class="concept-row">
+                    <label><input type="radio" name="concept" value="C"> Concept C</label>
+                    <div class="concept-meta">Number of segment chosen: <span id="count-C">0</span></div>
+                    <div id="concept-means-hint" class="small-hint">mean q, t, u/v</div>
+                    <div class="concept-vis">
+                        <div id="mean-C" class="concept-mean"></div>
+                        <div id="hist-C" class="concept-hist"></div>
+                    </div>
+                </div>
+            </aside>
+        </section>
+
+        <section id="prediction-mode" class="hidden">
+            <!-- Cohort of Prediction Selection -->
+            <section id="pred-select" class="card prediction-selection">
+                <div id="prediction-selection-title">Cohort of Prediction Selection</div>
+
+                <div class="tcav-grid">
+                    <div id="tcav-left">
+                        <div id="tcav-selector" class="card selector-card">
+                            <div class="card-title">Prediction region selector</div>
+                            <div class="tcav-mode-bar">
+                                <span class="seg-label">Value:</span>
+                                <select id="tcav-mode" class="seg-select">
+                                    <option value="topology" selected>Topology</option>
+                                    <option value="error">Error</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div id="tcav-dendro" class="dendro-box"></div>
+                        <div id="tcav-cluster-pills" class="cluster-pills"></div>
+                        <div id="tcav-date-filter" class="tcav-date-filter card">
+                            <div class="flex-row">
+                                <label class="card-title" style="margin-right:.5rem;">Date: </label>
+                                <span id="tcav-date-val" class="th-val">—</span>
+                            </div>
+                            <div id="tcav-date-slider" class="dual-slider" style="margin-top:.5rem;"></div>
+                        </div>
+                        <div id="tcav-hist" class="tcav-hist"></div>
+                    </div>
+
+                    <div id="tcav-right">
+                        <div id="tcav-seg-title" class="label">Segments of prediction</div>
+                        <div id="tcav-segments" class="segments-grid"></div> 
+                    </div>  
+                </div>
+            </section>
+        </section>
+
+        <!-- TCAV Summary -->
+        <section id="tcav" class="card tcav-summary">
+            <div class="tcav-header">
+                <div id="tcav-summary-title">TRCAV Summary</div>
+                <button id="computeBtn" class="btn">Compute Relative TRCAV</button>
+                <span id="tcav-status" class="muted small" style="margin-left:8px;"></span>
+            </div>
+            
+            <div id="tcav-plots-row" class="tcav-plots-row">
+                <div id="barchart-title" class="card-title">Relative TRCAV score for concepts</div>
+                <div id="tcav-bar-chart" class="tcav-bar-chart"></div>
+
+                <!-- <div id="tcav-heatmap-wrapper" class="tcav-heatmap-wrapper"> -->
+                    <div id="heatmap-title" class="card-title">Relative TRCAV score for individual variables</div>
+                    <div id="tcav-heatmap" class="tcav-heatmap"></div>
+                <!-- </div> -->
+            </div>
+
+        </section>
+    </div>
+
+
+    <script src="https://d3js.org/d3.v5.min.js"></script>
+    <script type="module" src="main.js"></script>
+    <script src="d3-tip.js"></script>
+    <script src="d3-lasso.js"></script>
+
+</body>
+
+</html>

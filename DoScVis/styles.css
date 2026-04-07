@@ -1,0 +1,633 @@
+:root{
+  --border-200:#e6e6e6;
+  --border-300:#d1d5db;
+  --slate-700:#374151;
+  --slate-600:#475569;
+  --pill-border:#cfd3d7;
+  --pill-radius:10px;
+  --pill-inactive:#64748b;
+  --pill-active:#111827;
+  --top-panels-h: 71vh;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: #fff;           /* white page */
+  color: #0f172a;             /* slate-900 */
+  font-family: 'Times New Roman', Times, serif;
+}
+
+.panel-grid{
+  /* layout */
+  display:grid;
+  grid-template-columns: 1fr 560px;   /* builder | viewer */
+  grid-template-rows: auto auto;      /* top area + TCAV */
+  grid-column-gap: 15px;
+  grid-row-gap: 8px;
+  align-items:start;
+
+  /* chrome */
+  border:2px solid #e5e7eb;
+  border-top:none;
+  border-radius:0 12px 12px 12px;
+  padding: 8px 8px 16px;              /* keep your bottom padding */
+  padding-top:12px;                   /* slight top breathing room */
+  margin-top:-6px;                    /* tucks under the 6px active tab border */
+  background:#fff;
+}
+
+#concept-mode,
+#prediction-mode,
+#tcav { grid-column: 1 / -1; }
+
+/* ============Concept Builder Panel + Concept Viewer=============== */
+/* Inside concept-mode: 2 columns = builder | viewer */
+#concept-mode{
+  display:grid;
+  grid-template-columns: 1fr 560px;
+  grid-column-gap:15px;
+  align-items:start;
+}
+
+#concept-mode > * { min-height: 0; }
+
+#concept-mode #builder{
+  display: flex;
+  flex-direction: column;
+  grid-column:1;
+  height:var(--top-panels-h); max-height:var(--top-panels-h);
+  overflow:hidden;          /* column itself never scrolls */
+  min-height: 0;
+}
+#concept-mode #concept-viewer{
+  grid-column:2;
+  height:var(--top-panels-h); max-height:var(--top-panels-h);
+  overflow:hidden;          /* viewer itself never scrolls */
+}
+
+#builder,
+#concept-viewer{
+  height: var(--top-panels-h);
+  box-sizing: border-box;   /* include padding/border in the 75vh */
+  overflow: hidden;         /* also establishes a new BFC -> no margin collapse */
+  display: grid;
+  grid-template-rows: auto 1fr;  /* header | content */
+  min-height: 0;
+}
+
+#concept-builder-panel-title,
+#concept-viewer-title,
+#prediction-selection-title,
+#tcav-summary-title{
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.builder-grid{
+  display: grid;
+  grid-template-columns: 320px 1fr;
+  gap: 12px;
+  min-height: 0;            /* allow inner scroll areas */
+  overflow: hidden;         /* avoid inner overflow nudging the height */
+}
+
+.left-col{
+  grid-column: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+}
+
+#selector{ height: auto; min-height: 0; overflow: visible; }
+.builder-grid > #selector-extras{
+  grid-column: 1;
+  grid-row: 2;
+  margin-top: 8px;    /* small gap under the selector */
+}
+.segemb-header { display:flex; align-items:center; gap:6px; margin-top:10px; }
+.pca-scatter{ height: 240px }
+.pca-scatter svg{ width:100%; height:100%; display:block; }
+
+.pca-legend{
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 6px;   /* space between legend and chart */
+}
+.pca-legend-row{
+  display: flex;
+  gap: 16px;            /* spacing between items in the row */
+  align-items: center;
+  flex-wrap: wrap;
+}
+.pca-legend .key{
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: #222;
+}
+.pca-legend .sw{
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+#features{
+  grid-column: 2;
+  display: flex;
+  flex-direction: column;
+  height: auto;      /* your 3/4 screen */
+  min-height: 0;
+  flex: 1 1 auto;      /* take available space inside #builder */
+  max-height: 100%;
+}
+
+/* Cards (selector + tiles) */
+.card{
+  background:#fff;
+  border:1px solid #e6e6e6;
+  border-radius:10px;
+  padding: 10px;
+}
+.card-title{
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+.hint{
+  font-size: 12px;
+  color: #475569;
+  margin-top: 6px;
+}
+
+.selector-card svg{
+  display:block;
+}
+
+#selector, #region-selector{
+  min-height: 0;          /* don't force the row to grow */
+  overflow: hidden;       /* keep it tidy */
+}
+
+#selector{
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+}
+
+.pca-pane{
+  height: 240px;            /* tweak to taste (200–280px) */
+  overflow: hidden;         /* the SVG will fit the box */
+}
+.pca-pane svg{ width:100%; height:100%; display:block; }
+
+.lasso-path{
+  fill: rgba(0,0,0,.08);
+  stroke: #333;
+  stroke-width: 1.5;
+  stroke-dasharray: 6 4;
+  pointer-events: none;
+}
+
+.dropdown-select{
+  background-color: #ffffff;
+  border: 1px solid #ccc;
+  border-radius:6px;
+  padding: 5px;
+  font-size: 14px;
+  color: #361525d2
+  /* color: #e98fb9 */
+}
+
+/* Features header */
+.features-bar{
+  display:flex; align-items:center; gap:10px; flex-wrap:wrap;
+  margin-bottom:8px;
+}
+.features-title{
+  font-weight: 700;
+}
+
+.features-header { display:flex; align-items:center; gap:10px; }
+.features-header .seg-label { font-size: 14px; color:#374151; }
+.features-header .seg-select {
+  padding: 2px 8px; border:1px solid #d1d5db; border-radius:6px; background:#fff;
+}
+
+/* Dendrogram box */
+.dendro-box{ width:100%; margin:6px 5px 15px; }
+
+.cluster-pills{
+  display:grid;
+  grid-template-columns: repeat(15, max-content);
+  gap:8px;
+  align-items:center;
+}
+.cluster-pill{
+  padding:3px 8px; border:1px solid #d1d5db; border-radius:9999px;
+  background:#f3f4f6; cursor:pointer; user-select:none;
+  white-space:nowrap; font-size:15px; 
+}
+.cluster-pill.active{ background:#8d6cae; color:#fff; border-color:#7433b5; }
+
+/* Small left spacing for inline controls */
+.seg-label-space-left{
+  margin-left: 8px;
+}
+
+/* Segments grid */
+#segments{
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;         /* vertical scroll */
+  padding-right: 4px;
+  padding-bottom: 2px;
+  box-sizing: border-box;
+}
+.segments-grid{
+  display:grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 10px;
+  overflow: visible; 
+}
+.tile-card{
+  background:#fff;
+  border:1px solid #e6e6e6;
+  border-radius:10px;
+  padding: 8px;
+  position:relative;
+}
+.tile-caption{
+  font-size: 11px;
+  color:#475569;
+  /*  margin-bottom: 6px; */
+  margin: 4px 5px 5px;
+  margin-left: 30px;
+}
+
+.uv-host{
+  /* Gray padding to show through transparent (masked) areas */
+  background: #c9c9c9;
+  border-radius: 6px;
+}
+
+.tile-remove{
+  position:absolute; top:4px; left:5px;
+  width:26px; height:26px;
+  border:0;
+  border-radius:6px;                 /* soft rounded square */
+  background:#fce7e9;                 /* light rose */
+  color:#b91c1c;                      /* deep red "X" */
+  font-weight:500;
+  font-size:16px;  
+  line-height:26px;                   /* vertically center the glyph */
+  text-align:center;
+  cursor:pointer;
+  box-shadow:
+    inset 0 0 0 1px rgba(185,28,28,.20),  /* subtle inner border */
+    0 2px 4px rgba(185,28,28,.18);        /* soft outer shadow */
+  transition: transform .08s ease, background-color .15s ease;
+}
+
+/* q/t/u-v toggle (checkbox pills) */
+#cv-var-toggle { flex: 0 0 auto; }
+.var-toggle{
+  display:inline-flex; align-items:center;
+  border:1px solid var(--pill-border);
+  border-radius:var(--pill-radius); overflow:hidden;
+  box-shadow: inset 0 0 0 1px var(--pill-border);
+}
+.var-toggle input{ position:absolute; opacity:0; pointer-events:none; }
+.var-toggle .toggle-btn{
+  padding:8px 14px;
+  font-size:16px; font-weight:600; line-height:1;
+  color:#fff; user-select:none; cursor:pointer;
+  background: var(--pill-inactive);
+  border-right:1px solid var(--pill-border);
+  transition: background .15s ease, box-shadow .15s ease, color .15s ease;
+}
+.var-toggle .toggle-btn:last-of-type{ border-right:0; border-top-right-radius:var(--pill-radius); border-bottom-right-radius:var(--pill-radius); }
+.var-toggle .toggle-btn:first-of-type{ border-top-left-radius:var(--pill-radius); border-bottom-left-radius:var(--pill-radius); }
+.var-toggle input:checked + .toggle-btn{ background: var(--pill-active); }
+.var-toggle .toggle-btn:hover{ box-shadow: inset 0 0 0 9999px rgba(255,255,255,.08); }
+.var-toggle input:focus-visible + .toggle-btn{
+  outline: 2px solid #1d4ed8;
+  outline-offset: 2px;
+}
+
+#concept-means-hint{font-size:15px; color:#666; margin-top:2px; margin-bottom:1px; line-height:1.2;}
+
+#concept-viewer .concept-mean{         
+  max-width: none;
+  padding-right: 0;
+  margin-right: 2px;       
+  display: inline-block;    
+}
+.concept-hist{
+  width: 370px; 
+  height: 200px;  
+  background:#fff;
+  position: relative;
+  overflow: hidden;
+}
+#concept-viewer .concept-vis{
+  display: grid;
+  grid-template-columns: 160px 1fr;  /* was ~200px 1fr; adjust 140–170 to taste */
+  column-gap: 12px;
+}
+#concept-viewer .concept-mean .uv-layer-host{
+  width: auto; 
+}
+
+.btn { border:1px solid #ddd; background:#fff; padding:8px 12px; border-radius:8px; cursor:pointer; }
+.btn:hover { background:#f6f6f6; }
+.btn-pill { border-radius:14px; padding:6px 14px; margin-right:8px; }
+.btn-pill.active { border-color:#2b6cb0; background:#ebf4ff; }
+.btn-x { background:#f8d7da; border-color:#f5c2c7; color:#7a1a20; padding:6px 10px; border-radius:6px; margin-right:8px; }
+.btn-row { margin-bottom:10px; }
+
+.mode-toggle{
+  display:inline-flex;
+  align-items:center;
+  border:1px solid #d1d5db;          /* light gray border */
+  border-radius:9999px;               /* full pill */
+  overflow:hidden;
+  margin-left:8px;
+}
+.mode-toggle input{
+  position:absolute;                  /* hide radios, keep accessible */
+  opacity:0;
+  pointer-events:none;
+}
+.mode-toggle .toggle-btn{
+  padding:6px 12px;
+  font-size:12px;
+  line-height:1;
+  background:#f8fafc;                 /* pale bg */
+  color:#374151;                      /* gray-700 text */
+  cursor:pointer;
+  user-select:none;
+  border-right:1px solid #e5e7eb;
+}
+.mode-toggle .toggle-btn:last-of-type{ border-right:0; }
+.mode-toggle .toggle-btn:hover{ background:#eef2f7; }
+.mode-toggle input:checked + .toggle-btn{
+  background:#3b82f6;                 /* blue active */
+  color:#fff;
+}
+
+/* ==================Cohort of Prediction Selection================= */
+#pred-select.card.prediction-selection{
+  height: var(--top-panels-h);
+  max-height: var(--top-panels-h);
+  display: flex;           /* so inner content can fill and scroll */
+  flex-direction: column;
+  overflow: hidden;        /* prevent the outer page from scrolling here */
+}
+
+/* Let the main content area inside #pred-select actually scroll */
+#pred-select .pred-grid,
+#pred-select .cohort-grid,
+#pred-select .prediction-body,
+#pred-select .prediction-content {
+  flex: 1 1 auto;
+  min-height: 0;           /* critical so the child can shrink inside a fixed-height parent */
+  overflow: auto;          /* internal scrolling stays inside the card */
+}
+
+.tcav-grid {
+  display: grid;
+  grid-template-columns: 1fr 2fr;   /* selector 1/3 | segments 2/3 */
+  gap: 12px;
+  align-items: start;
+}
+
+#tcav-left{
+  display: grid;
+  grid-template-columns: 1fr 1.15fr;        /* selector | date/hist */
+  grid-template-areas:
+    "sel  rightTop"
+    "sel  rightBot"
+    "dend dend"
+    "pills pills";
+  column-gap: 12px;
+  row-gap: 4px;
+  overflow-y: auto;           /* vertical scroll when needed */
+  overflow-x: hidden;
+  max-height: var(--top-panels-h);
+}
+
+#tcav-selector    { grid-area: sel;      }
+#tcav-date-filter { grid-area: rightTop; }
+#tcav-hist        { grid-area: rightBot; }
+#tcav-dendro      { grid-area: dend;     }
+#tcav-cluster-pills { grid-area: pills;  }
+
+#tcav-left,
+#pred-select .tcav-grid,      /* or whatever the immediate grid/flex parent is */
+#pred-select                  /* section wrapper */
+{
+  min-height: 0;              /* prevents “no scroll” due to flex min-height default */
+}
+
+#pred-select .tcav-grid{
+  flex: 1 1 auto;              /* fill the card */
+  min-height: 0;               /* CRITICAL: enable inner scrolling */
+  height: 100%;  
+}
+
+/* Right column is a vertical stack: title -> segments */
+#tcav-right{
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+  max-height: var(--top-panels-h);
+  overflow: hidden; 
+}
+
+#tcav-dendro { 
+  margin-bottom: 3px;      /* was larger by default */
+}
+
+#tcav-dendro svg{
+  display:block; width:100%;
+}
+
+#tcav-left .dendro-box { margin-bottom: 1px; }
+#tcav-left .cluster-pills { margin-top: 1px; }
+
+#tcav-cluster-pills{                  /* <-- ensures pills are above */
+  display:flex; flex-wrap:wrap;
+  gap:8px;
+  padding:4px 2px;
+  margin-top: 3px
+}
+
+#tcav-cluster-pills .cluster-pill{
+  display:inline-block;
+  margin:4px 5px 0 0;
+  padding:4px 8px;
+  border:1px solid #cbd5e1;
+  border-radius:12px;
+  background:#f8fafc;         
+  color:#334155;
+  font-size:12px;
+  cursor:pointer;
+  user-select:none;
+}
+#tcav-cluster-pills .cluster-pill.active{
+  background:#8d6cae; color:#fff; border-color:#7433b5;
+}
+#tcav-cluster-pills .cluster-pill.clear{
+  background:transparent; border-color:transparent; color:#64748b; text-decoration:underline;
+}
+
+.th-val { font-size:12px; color:#666; }
+.th-item { overflow: visible; }
+.dual-slider { padding: 0 18px 6px; }   /* room on both sides + a little bottom */
+.dual-slider svg { overflow: visible; }
+.dual-slider-wrap { position: relative; height: 24px; }
+.dual-slider-input {
+  position: absolute; left: 0; right: 0; width: 100%; height: 24px;
+  margin: 0; background: transparent; pointer-events: auto;
+  -webkit-appearance: none; appearance: none;
+}
+.dual-track {
+  position: absolute; left: 6px; right: 6px; top: 50%; height: 4px;
+  transform: translateY(-50%);
+  background: #e5e7eb; border-radius: 9999px;
+  pointer-events: none;            /* don't block the thumbs */
+}
+.dual-fill {
+  position: absolute; top: 50%; height: 4px; transform: translateY(-50%);
+  background: #c6dbef; border-radius: 9999px;
+  pointer-events: none;
+}
+
+#tcav-seg-title{ margin:0 0 6px 0; }
+
+#tcav-segments{
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;                /* vertical scroll here */
+  padding-right: 2px;
+  padding-bottom: 25px;
+}
+
+/* ==================TCAV Summary================= */
+.tcav-header{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  margin-bottom:6px;   /* keeps plots snug under the header */
+}
+
+/* Lay out bar chart and heatmap side by side */
+.tcav-plots-row {
+  display: grid;                    /* was: flex */
+  grid-template-columns: minmax(400px, max-content) 400px;
+  grid-auto-rows: auto;
+  column-gap: 12px;                 /* same visual gap you had */
+  align-items: start;
+  margin-top: 8px; 
+}
+
+#tcav-status,
+.tcav-status{
+  color: #64748b;   /* slate-ish grey */
+}
+
+/* Left column: title on top, chart below */
+#barchart-title{ grid-column: 1; grid-row: 1; margin-bottom: 2px; }
+#tcav-bar-chart{ grid-column: 1; grid-row: 2; }
+
+/* #tcav-heatmap-wrapper{
+  grid-row:1 / span 2; 
+  display:grid;
+  grid-template-columns: 1fr auto;  
+  grid-template-areas:
+    "title control"
+    "heatmap heatmap";
+  align-items:center;
+} */
+
+/* Small header area with dropdown */
+.tcav-heatmap-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 2px;
+}
+
+.tcav-heatmap {
+  width: 420px;
+  height: 220px;
+  position: relative;
+}
+
+.small-label {
+  font-size: 12px;
+  color: #666;
+}
+
+.tcav-tooltip {
+  position: absolute;
+  pointer-events: none;
+  background: rgba(255, 255, 255, 0.96);
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  padding: 4px 6px;
+  font-size: 11px;
+  color: #111;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+  z-index: 999;
+}
+/* ===========================Tabs========================= */
+.top-tabs{
+  display:flex;
+  gap:0px;
+  padding:4px 0;
+  border-bottom:none;        /* content box provides the bottom edge */
+}
+
+.top-tabs .tab{
+  padding:5px 10px 5px;
+  border:2px solid #e5e7eb;
+  border-bottom:none;        /* makes it look attached to the page below */
+  border-radius:12px 12px 0 0;
+  background:#fff;
+  color:#111827;
+  cursor:pointer;
+  line-height:1;
+}
+
+/* active states (your colors) */
+#tab-concept.tab.active{
+  background:#facc15;
+  border-color:#eab308;
+  color:#111827;
+  border-width:6px;          /* keep your thicker border */
+}
+
+#tab-pred.tab.active{
+  background:#6C6AE1;
+  border-color:#4828d9;
+  color:#fff;
+  border-width:6px;
+}
+
+/* optional hover for inactive tabs */
+.top-tabs .tab:not(.active):hover{ background:#f9fafb; }
+
+/* keep */
+.hidden{ display:none !important; }
+
+
+
+
+
+
