@@ -627,7 +627,40 @@ html, body {
 .hidden{ display:none !important; }
 
 
+.timing-panel {
+  margin-top: 10px;
+  margin-bottom: 10px;
+  padding: 10px 12px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  background: #fff;
+}
 
+.timing-title {
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.timing-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.timing-table th,
+.timing-table td {
+  border: 1px solid #ddd;
+  padding: 6px 10px;
+  text-align: left;
+}
+
+.timing-table thead th {
+  background: #f5f5f5;
+}
+
+.timing-table tbody tr:nth-child(even) {
+  background: #fafafa;
+}
 
 
 
